@@ -1,0 +1,42 @@
+{
+  "smr_configuration": {
+    "rated_power_MW": 300.0,
+    "thermal_efficiency": 0.33,
+    "ramp_rate_MW_per_min": 5.0,
+    "min_load_fraction": 0.2,
+    "max_load_fraction": 1.0,
+    "startup_time_hours": 24.0,
+    "fuel_energy_density_MWh_per_kg": 24000.0,
+    "burnup_fraction": 0.05,
+    "initial_power_MW": 0.0,
+    "initial_status": false
+  },
+  "operational_parameters": {
+    "fuel_cost_per_kg": 50000.0,
+    "operational_cost_per_MWh": 10.0,
+    "maintenance_interval_hours": 8760,
+    "maintenance_duration_hours": 168,
+    "availability_factor": 0.92
+  },
+  "heat_recovery": {
+    "enable_heat_recovery": true,
+    "heat_recovery_efficiency": 0.65,
+    "heat_exchanger_approach_temp": 5.0,
+    "district_heating_target_temp": 90.0
+  },
+  "safety_parameters": {
+    "scram_threshold_temp": 350.0,
+    "max_thermal_power_MW": 909.0,
+    "coolant_type": "light_water",
+    "containment_type": "steel"
+  },
+  "description": {
+    "model_type": "SMR-300",
+    "manufacturer": "Generic SMR Vendor",
+    "reactor_type": "PWR",
+    "coolant": "Light Water",
+    "moderator": "Light Water",
+    "design_life_years": 60,
+    "refueling_interval_months": 24
+  }
+}
