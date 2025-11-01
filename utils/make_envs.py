@@ -7,11 +7,13 @@ import numpy as np
 import pandas as pd
 
 from envs.sustaindc.battery_env import BatteryEnvFwd as battery_env_fwd
+from envs.sustaindc.smr_env import SMREnvFwd as smr_env_fwd
 from envs.sustaindc.timeloadshifting_env import CarbonLoadEnv
 from envs.sustaindc.dc_gym import dc_gymenv
 
 import envs.sustaindc.datacenter_model as DataCenter
 from utils.dc_config_reader import DC_Config
+from utils.smr_config_reader import SMR_Config
 
 import itertools
 
@@ -66,10 +68,87 @@ def make_bat_fwd_env(month,
                  'max_bat_cap':max_bat_cap_Mwh,
                  'charging_rate':charging_rate,
                  'start_point':init_day,
-                 'dcload_max':dcload_max, 
+                 'dcload_max':dcload_max,
                  'dcload_min':dcload_min}
     bat_env = battery_env_fwd(env_config)
     return bat_env
+
+def make_smr_env(month: int,
+                 smr_config_file: str = 'configs/dcs/smr_config.json',
+                 smr_rated_power_MW: float = None,
+                 smr_ramp_rate_MW_per_min: float = None,
+                 smr_min_load_fraction: float = None,
+                 smr_thermal_efficiency: float = None,
+                 max_dc_pw_MW: float = 10.0,
+                 dcload_max: float = 10.0,
+                 dcload_min: float = 0.5,
+                 timestep_minutes: float = 5.0,
+                 n_fwd_steps: int = 12,
+                 discrete_actions: bool = True,
+                 num_discrete_levels: int = 11,
+                 fuel_cost_per_kg: float = None,
+                 operational_cost_per_MWh: float = None,
+                 ):
+    """Method to build the SMR (Small Modular Reactor) environment.
+
+    Args:
+        month (int): Month of the year in which the agent is training.
+        smr_config_file (str, optional): Path to SMR configuration JSON file.
+            Defaults to 'configs/dcs/smr_config.json'.
+        smr_rated_power_MW (float, optional): SMR rated power capacity in MW.
+            If None, uses value from config file.
+        smr_ramp_rate_MW_per_min (float, optional): Ramp rate in MW/min.
+            If None, uses value from config file.
+        smr_min_load_fraction (float, optional): Minimum load fraction.
+            If None, uses value from config file.
+        smr_thermal_efficiency (float, optional): Thermal efficiency.
+            If None, uses value from config file.
+        max_dc_pw_MW (float, optional): Maximum DC power in MW. Defaults to 10.0.
+        dcload_max (float, optional): Maximum DC load. Defaults to 10.0.
+        dcload_min (float, optional): Minimum DC load. Defaults to 0.5.
+        timestep_minutes (float, optional): Timestep duration in minutes. Defaults to 5.0.
+        n_fwd_steps (int, optional): Number of forward-looking steps. Defaults to 12.
+        discrete_actions (bool, optional): Use discrete vs continuous actions. Defaults to True.
+        num_discrete_levels (int, optional): Number of discrete power levels. Defaults to 11.
+        fuel_cost_per_kg (float, optional): Fuel cost per kg. If None, uses value from config file.
+        operational_cost_per_MWh (float, optional): Operational cost per MWh.
+            If None, uses value from config file.
+
+    Returns:
+        SMREnvFwd: SMR environment instance.
+    """
+    # Load SMR configuration from file
+    try:
+        smr_config = SMR_Config(smr_config_file=smr_config_file)
+    except FileNotFoundError:
+        print(f"Warning: SMR config file not found at {smr_config_file}, using default parameters")
+        smr_config = None
+
+    # Build environment configuration, with parameters overriding config file if specified
+    env_config = {
+        'smr_rated_power_MW': smr_rated_power_MW if smr_rated_power_MW is not None
+                              else (smr_config.rated_power_MW if smr_config else 300.0),
+        'smr_ramp_rate_MW_per_min': smr_ramp_rate_MW_per_min if smr_ramp_rate_MW_per_min is not None
+                                     else (smr_config.ramp_rate_MW_per_min if smr_config else 5.0),
+        'smr_min_load_fraction': smr_min_load_fraction if smr_min_load_fraction is not None
+                                  else (smr_config.min_load_fraction if smr_config else 0.2),
+        'smr_thermal_efficiency': smr_thermal_efficiency if smr_thermal_efficiency is not None
+                                   else (smr_config.thermal_efficiency if smr_config else 0.33),
+        'max_dc_pw_MW': max_dc_pw_MW,
+        'dcload_max': dcload_max,
+        'dcload_min': dcload_min,
+        'timestep_minutes': timestep_minutes,
+        'n_fwd_steps': n_fwd_steps,
+        'discrete_actions': discrete_actions,
+        'num_discrete_levels': num_discrete_levels,
+        'fuel_cost_per_kg': fuel_cost_per_kg if fuel_cost_per_kg is not None
+                             else (smr_config.fuel_cost_per_kg if smr_config else 50000.0),
+        'operational_cost_per_MWh': operational_cost_per_MWh if operational_cost_per_MWh is not None
+                                     else (smr_config.operational_cost_per_MWh if smr_config else 10.0),
+    }
+
+    smr_env = smr_env_fwd(env_config)
+    return smr_env
 
 def make_dc_env(month : int = 1,
                 location : str = 'NYIS',

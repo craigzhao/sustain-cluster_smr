@@ -14,6 +14,14 @@ datacenters:
     # hvac_controller_type: "none"     # Explicitly none
     # hvac_policy_path: null           # Path not needed
 
+    # SMR Configuration (Small Modular Reactor for low-carbon power)
+    use_smr: true                     # Enable/disable SMR for this DC
+    smr_config_file: "configs/dcs/smr_config.json"  # Path to SMR configuration
+    smr_rated_power_MW: 300.0         # Rated power capacity in MW (optional override)
+    # smr_ramp_rate_MW_per_min: 5.0   # Ramp rate in MW/min (optional override)
+    # smr_min_load_fraction: 0.2      # Minimum load fraction (optional override)
+    # use_smr: false                  # To disable SMR for this DC
+
   - dc_id: 2
     location: "DE-LU"
     timezone_shift: 1
